@@ -83,6 +83,9 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
         TokenTypes.SLIST,
         TokenTypes.LITERAL_FOR,
         TokenTypes.OBJBLOCK,
+        TokenTypes.LAMBDA,
+        TokenTypes.METHOD_DEF,
+        TokenTypes.CTOR_DEF,
     };
 
     /**
@@ -273,6 +276,10 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
             TokenTypes.RECORD_DEF,
             TokenTypes.COMPACT_CTOR_DEF,
             TokenTypes.PATTERN_VARIABLE_DEF,
+            TokenTypes.PARAMETER_DEF,
+            TokenTypes.RECORD_COMPONENT_DEF,
+            TokenTypes.RESOURCE,
+            TokenTypes.ENUM_CONSTANT_DEF,
         };
     }
 
@@ -313,13 +320,27 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
         else if (type == TokenTypes.IDENT) {
             visitIdentToken(ast, variables);
         }
+        else {
+            visitOtherToken(ast);
+        }
+    }
+
+    /**
+     * Visit tokens that are not variable declarations or identifiers.
+     *
+     * @param ast ast to visit
+     */
+    private void visitOtherToken(DetailAST ast) {
+        if (isShadowingDeclaration(ast)) {
+            addShadowingDeclaration(ast, variables);
+        }
         else if (isInsideLocalAnonInnerClass(ast)) {
             visitLocalAnonInnerClass(ast);
         }
         else if (isNonLocalTypeDeclaration(ast)) {
             visitNonLocalTypeDeclarationToken(ast);
         }
-        else if (type == TokenTypes.PACKAGE_DEF) {
+        else if (ast.getType() == TokenTypes.PACKAGE_DEF) {
             packageName = CheckUtil.extractQualifiedName(ast.getFirstChild().getNextSibling());
         }
     }
@@ -336,6 +357,100 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
             depth--;
             typeDeclarations.pop();
         }
+    }
+
+    /**
+     * Whether ast declares a name that can shadow an enclosing local variable
+     * without being a local variable itself: a method, constructor, lambda or
+     * catch parameter, a record component, a try resource or an enum constant.
+     * Uses of such a name inside its scope refer to that declaration, so it has
+     * to be present on the variables stack to stop them from being counted as
+     * uses of a same-named local variable of an enclosing method, for example
+     * when the declaration is inside an anonymous or local class.
+     *
+     * @param ast ast to check
+     * @return true if ast is a shadowing declaration
+     */
+    private static boolean isShadowingDeclaration(DetailAST ast) {
+        final int type = ast.getType();
+        boolean result = TokenUtil.isOfType(ast, TokenTypes.PARAMETER_DEF,
+                TokenTypes.RECORD_COMPONENT_DEF, TokenTypes.ENUM_CONSTANT_DEF);
+        if (type == TokenTypes.RESOURCE) {
+            // A resource without a type is a reference to an existing variable,
+            // not a declaration.
+            result = ast.findFirstToken(TokenTypes.TYPE) != null;
+        }
+        else if (type == TokenTypes.LAMBDA) {
+            // A lambda with a single inferred parameter has the parameter
+            // identifier as its first child instead of a PARAMETER_DEF.
+            // The arrow of a switch rule is also a LAMBDA, without children.
+            final DetailAST firstChild = ast.getFirstChild();
+            result = firstChild != null && firstChild.getType() == TokenTypes.IDENT;
+        }
+        return result;
+    }
+
+    /**
+     * Add a shadowing declaration to the {@code variablesStack} stack. It is
+     * registered as an instance or class variable so that no violation is
+     * reported for the declaration itself, which is not a local variable.
+     *
+     * @param ast ast of the shadowing declaration
+     * @param variablesStack stack of all the relevant variables in the scope
+     */
+    private static void addShadowingDeclaration(DetailAST ast,
+            Deque<VariableDesc> variablesStack) {
+        final DetailAST ident;
+        if (ast.getType() == TokenTypes.LAMBDA) {
+            ident = ast.getFirstChild();
+        }
+        else {
+            ident = ast.findFirstToken(TokenTypes.IDENT);
+        }
+        if (ident != null && !UNNAMED_VAR.equals(ident.getText())) {
+            final VariableDesc desc = new VariableDesc(ident.getText(),
+                    findScopeOfShadowingDeclaration(ast));
+            desc.registerAsInstOrClassVar();
+            variablesStack.push(desc);
+        }
+    }
+
+    /**
+     * Find the scope of a shadowing declaration, that is the ast on leaving
+     * which the declaration is removed from the variables stack.
+     *
+     * @param ast ast of the shadowing declaration
+     * @return scope of the shadowing declaration
+     */
+    private static DetailAST findScopeOfShadowingDeclaration(DetailAST ast) {
+        final DetailAST result;
+        final DetailAST parent = ast.getParent();
+        switch (ast.getType()) {
+            case TokenTypes.PARAMETER_DEF -> {
+                if (parent.getType() == TokenTypes.LITERAL_CATCH) {
+                    result = parent.findFirstToken(TokenTypes.SLIST);
+                }
+                else {
+                    final DetailAST owner = parent.getParent();
+                    final DetailAST body = owner.findFirstToken(TokenTypes.SLIST);
+                    if (body == null) {
+                        result = owner;
+                    }
+                    else {
+                        result = body;
+                    }
+                }
+            }
+            case TokenTypes.RECORD_COMPONENT_DEF ->
+                result = parent.getParent().findFirstToken(TokenTypes.OBJBLOCK);
+            case TokenTypes.RESOURCE -> {
+                final DetailAST tryAst = parent.getParent().getParent();
+                result = tryAst.findFirstToken(TokenTypes.SLIST);
+            }
+            case TokenTypes.ENUM_CONSTANT_DEF -> result = parent;
+            default -> result = ast;
+        }
+        return result;
     }
 
     /**
@@ -599,7 +714,7 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
         if (grandParent != null) {
             final boolean isInstanceVarInInnerClass =
                     grandParent.getType() == TokenTypes.LITERAL_NEW
-                    || grandParent.getType() == TokenTypes.CLASS_DEF;
+                    || TokenUtil.isTypeDeclaration(grandParent.getType());
             if (isInstanceVarInInnerClass
                     || parentAst.getType() != TokenTypes.OBJBLOCK) {
                 final DetailAST ident = varDefAst.findFirstToken(TokenTypes.IDENT);
@@ -867,6 +982,13 @@ public class UnusedLocalVariableCheck extends AbstractCheck {
             }
 
             case TokenTypes.IDENT -> visitIdentToken(ast, variablesStack);
+
+            case TokenTypes.PARAMETER_DEF, TokenTypes.RECORD_COMPONENT_DEF,
+                    TokenTypes.RESOURCE, TokenTypes.ENUM_CONSTANT_DEF, TokenTypes.LAMBDA -> {
+                if (isShadowingDeclaration(ast)) {
+                    addShadowingDeclaration(ast, variablesStack);
+                }
+            }
 
             case TokenTypes.LITERAL_NEW -> {
                 if (ast.findFirstToken(TokenTypes.OBJBLOCK) != null) {
