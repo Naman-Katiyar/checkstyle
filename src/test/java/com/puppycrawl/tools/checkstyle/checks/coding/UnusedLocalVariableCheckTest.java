@@ -77,6 +77,10 @@ public class UnusedLocalVariableCheckTest extends AbstractModuleTestSupport {
             TokenTypes.RECORD_DEF,
             TokenTypes.COMPACT_CTOR_DEF,
             TokenTypes.PATTERN_VARIABLE_DEF,
+            TokenTypes.PARAMETER_DEF,
+            TokenTypes.RECORD_COMPONENT_DEF,
+            TokenTypes.RESOURCE,
+            TokenTypes.ENUM_CONSTANT_DEF,
         };
         assertWithMessage("Required tokens are invalid")
                 .that(actual)
@@ -115,6 +119,10 @@ public class UnusedLocalVariableCheckTest extends AbstractModuleTestSupport {
             TokenTypes.RECORD_DEF,
             TokenTypes.COMPACT_CTOR_DEF,
             TokenTypes.PATTERN_VARIABLE_DEF,
+            TokenTypes.PARAMETER_DEF,
+            TokenTypes.RECORD_COMPONENT_DEF,
+            TokenTypes.RESOURCE,
+            TokenTypes.ENUM_CONSTANT_DEF,
         };
         assertWithMessage("Acceptable tokens are invalid")
                 .that(actual)
@@ -385,6 +393,35 @@ public class UnusedLocalVariableCheckTest extends AbstractModuleTestSupport {
         };
         verifyWithInlineConfigParser(
                 getPath("InputUnusedLocalVariableRecords.java"),
+                expected);
+    }
+
+    @Test
+    public void testUnusedLocalVarShadowingDeclarations() throws Exception {
+        final String[] expected = {
+            "15:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "a"),
+            "25:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "b"),
+            "35:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "b"),
+            "45:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "c"),
+            "53:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "d"),
+            "68:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "e"),
+            "80:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "f"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputUnusedLocalVariableShadowingDeclarations.java"),
+                expected);
+    }
+
+    @Test
+    public void testUnusedLocalVarShadowingDeclarations2() throws Exception {
+        final String[] expected = {
+            "13:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "g"),
+            "25:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "h"),
+            "26:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "A"),
+            "65:9: " + getCheckMessage(MSG_UNUSED_LOCAL_VARIABLE, "k"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputUnusedLocalVariableShadowingDeclarations2.java"),
                 expected);
     }
 
