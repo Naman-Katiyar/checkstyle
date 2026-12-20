@@ -155,4 +155,12 @@ public class CovariantEqualsCheckTest extends AbstractModuleTestSupport {
                 .isTrue();
     }
 
+    @Test
+    public void testReceiverParameter() throws Exception {
+        final String[] expected = {
+            "18:20: " + getCheckMessage(MSG_KEY),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputCovariantEqualsReceiverParameter.java"), expected);
+    }
 }

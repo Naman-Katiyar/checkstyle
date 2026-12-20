@@ -181,10 +181,29 @@ public class CovariantEqualsCheck extends AbstractCheck {
      */
     private static @Nullable DetailAST findEqualsParameter(DetailAST methodAst) {
         DetailAST parameter = null;
-        if (CheckUtil.isEqualsMethod(methodAst)) {
+        if (methodAst.getType() == TokenTypes.METHOD_DEF) {
+            final DetailAST modifiers =
+                    NullUtil.notNull(methodAst.findFirstToken(TokenTypes.MODIFIERS));
+            final boolean staticOrAbstract =
+                    modifiers.findFirstToken(TokenTypes.LITERAL_STATIC) != null
+                    || modifiers.findFirstToken(TokenTypes.ABSTRACT) != null;
+            final DetailAST nameNode =
+                    NullUtil.notNull(methodAst.findFirstToken(TokenTypes.IDENT));
             final DetailAST parameters =
                     NullUtil.notNull(methodAst.findFirstToken(TokenTypes.PARAMETERS));
-            parameter = parameters.findFirstToken(TokenTypes.PARAMETER_DEF);
+            // An explicit receiver parameter is not a formal parameter, so it is
+            // neither counted nor returned as the equals parameter.
+            if (!staticOrAbstract && "equals".equals(nameNode.getText())
+                    && CheckUtil.getParameterCount(parameters) == 1) {
+                DetailAST child = parameters.getFirstChild();
+                while (child != null && parameter == null) {
+                    if (child.getType() == TokenTypes.PARAMETER_DEF
+                            && !CheckUtil.isReceiverParameter(child)) {
+                        parameter = child;
+                    }
+                    child = child.getNextSibling();
+                }
+            }
         }
         return parameter;
     }

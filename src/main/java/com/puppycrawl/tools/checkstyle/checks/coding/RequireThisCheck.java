@@ -1711,8 +1711,8 @@ public class RequireThisCheck extends AbstractCheck {
             boolean result = false;
             final DetailAST elistToken = ident.getParent().findFirstToken(TokenTypes.ELIST);
             if (elistToken != null && ident.getText().equals(ast.getText())) {
-                final int paramsNumber =
-                    ast.getParent().findFirstToken(TokenTypes.PARAMETERS).getChildCount();
+                final int paramsNumber = CheckUtil.getParameterCount(
+                    ast.getParent().findFirstToken(TokenTypes.PARAMETERS));
                 final int argsNumber = elistToken.getChildCount();
                 result = paramsNumber == argsNumber;
             }

@@ -903,4 +903,13 @@ public class MagicNumberCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    @Test
+    public void testReceiverParameterHashCode() throws Exception {
+        final String[] expected = {
+            "27:16: " + getCheckMessage(MSG_KEY, "43"),
+            "34:16: " + getCheckMessage(MSG_KEY, "44"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputMagicNumberReceiverParameter.java"), expected);
+    }
 }

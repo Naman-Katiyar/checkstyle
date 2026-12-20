@@ -663,4 +663,11 @@ public class MissingJavadocMethodCheckTest extends AbstractModuleTestSupport {
                 getPath("InputMissingJavadocMethodNewCasesAfterAstMigration.java"), expected);
     }
 
+    @Test
+    public void testReceiverParameterGetterAndSetter() throws Exception {
+        final String[] expected = CommonUtil.EMPTY_STRING_ARRAY;
+        verifyWithInlineConfigParser(
+                getPath("InputMissingJavadocMethodReceiverParameterProperty.java"), expected);
+    }
+
 }

@@ -173,4 +173,14 @@ public class OverloadMethodsDeclarationOrderCheckTest
             .isNotNull();
     }
 
+    @Test
+    public void testReceiverParameterIsNotCounted() throws Exception {
+        final String[] expected = {
+            "15:5: " + getCheckMessage(MSG_ORDER),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputOverloadMethodsDeclarationOrderReceiverParameter.java"),
+                expected);
+    }
+
 }

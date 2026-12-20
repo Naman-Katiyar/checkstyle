@@ -26,6 +26,7 @@ import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.utils.CheckUtil;
 import com.puppycrawl.tools.checkstyle.utils.TokenUtil;
 
 /**
@@ -188,7 +189,7 @@ public class OverloadMethodsDeclarationOrderCheck extends AbstractCheck {
      */
     private static int getParameterCount(DetailAST method) {
         final DetailAST params = method.findFirstToken(TokenTypes.PARAMETERS);
-        return params.getChildCount(TokenTypes.PARAMETER_DEF);
+        return CheckUtil.getParameterCount(params);
     }
 
 }

@@ -29,6 +29,7 @@ import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.Scope;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
 import com.puppycrawl.tools.checkstyle.utils.AnnotationUtil;
+import com.puppycrawl.tools.checkstyle.utils.CheckUtil;
 import com.puppycrawl.tools.checkstyle.utils.CommonUtil;
 import com.puppycrawl.tools.checkstyle.utils.JavadocUtil;
 import com.puppycrawl.tools.checkstyle.utils.NullUtil;
@@ -323,7 +324,7 @@ public class MissingJavadocMethodCheck extends AbstractCheck {
             final boolean matchesGetterFormat = GETTER_PATTERN.matcher(name).matches();
 
             final DetailAST params = ast.findFirstToken(TokenTypes.PARAMETERS);
-            final boolean noParams = params.getChildCount(TokenTypes.PARAMETER_DEF) == 0;
+            final boolean noParams = CheckUtil.getParameterCount(params) == 0;
 
             if (matchesGetterFormat && noParams) {
                 // Now verify that the body consists of:
@@ -363,7 +364,7 @@ public class MissingJavadocMethodCheck extends AbstractCheck {
             final boolean matchesSetterFormat = SETTER_PATTERN.matcher(name).matches();
 
             final DetailAST params = ast.findFirstToken(TokenTypes.PARAMETERS);
-            final boolean singleParam = params.getChildCount(TokenTypes.PARAMETER_DEF) == 1;
+            final boolean singleParam = CheckUtil.getParameterCount(params) == 1;
 
             if (matchesSetterFormat && singleParam) {
                 // Now verify that the body consists of:

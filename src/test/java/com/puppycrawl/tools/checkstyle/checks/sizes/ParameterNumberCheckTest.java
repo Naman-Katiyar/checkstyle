@@ -205,4 +205,14 @@ public class ParameterNumberCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    @Test
+    public void testReceiverParameterIsNotCounted() throws Exception {
+        final String[] expected = {
+            "15:10: " + getCheckMessage(MSG_KEY, 1, 2),
+            "23:9: " + getCheckMessage(MSG_KEY, 1, 2),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputParameterNumberReceiverParameter.java"), expected);
+    }
+
 }

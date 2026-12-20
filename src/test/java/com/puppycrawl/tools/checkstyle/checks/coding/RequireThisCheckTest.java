@@ -951,4 +951,13 @@ public class RequireThisCheckTest extends AbstractModuleTestSupport {
                 getPath("InputRequireThisAnnotationOverlappingTrue.java"), expected);
     }
 
+    @Test
+    public void testReceiverParameterMethod() throws Exception {
+        final String[] expected = {
+            "21:9: " + getCheckMessage(MSG_METHOD, "foo", ""),
+            "22:9: " + getCheckMessage(MSG_METHOD, "baz", ""),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputRequireThisReceiverParameter.java"), expected);
+    }
 }
