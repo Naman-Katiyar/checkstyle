@@ -74,4 +74,13 @@ public class SuperFinalizeCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    @Test
+    public void testReceiverParameter() throws Exception {
+        final String[] expected = {
+            "12:20: " + getCheckMessage(MSG_KEY, "finalize", "super.finalize"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputSuperFinalizeReceiverParameter.java"), expected);
+    }
+
 }

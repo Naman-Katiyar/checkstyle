@@ -162,4 +162,14 @@ public class ConstructorsDeclarationGroupingCheckTest extends AbstractModuleTest
                 expected);
     }
 
+    @Test
+    public void testReceiverParameterIsNotCounted() throws Exception {
+        final String[] expected = {
+            "18:9: " + getCheckMessage(MSG_ORDER),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputConstructorsDeclarationGroupingReceiverParameter.java"),
+                expected);
+    }
+
 }

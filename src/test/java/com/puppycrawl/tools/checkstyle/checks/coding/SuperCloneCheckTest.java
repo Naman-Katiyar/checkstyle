@@ -131,4 +131,13 @@ public class SuperCloneCheckTest extends AbstractModuleTestSupport {
                 .isTrue();
     }
 
+    @Test
+    public void testReceiverParameter() throws Exception {
+        final String[] expected = {
+            "12:19: " + getCheckMessage(MSG_KEY, "clone", "super.clone"),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputSuperCloneReceiverParameter.java"), expected);
+    }
+
 }

@@ -27,6 +27,7 @@ import com.puppycrawl.tools.checkstyle.StatelessCheck;
 import com.puppycrawl.tools.checkstyle.api.AbstractCheck;
 import com.puppycrawl.tools.checkstyle.api.DetailAST;
 import com.puppycrawl.tools.checkstyle.api.TokenTypes;
+import com.puppycrawl.tools.checkstyle.utils.CheckUtil;
 
 /**
  * <div>
@@ -203,7 +204,7 @@ public class ConstructorsDeclarationGroupingCheck extends AbstractCheck {
         final DetailAST params = constructor.findFirstToken(TokenTypes.PARAMETERS);
         int parameterCount = 0;
         if (params != null) {
-            parameterCount = params.getChildCount(TokenTypes.PARAMETER_DEF);
+            parameterCount = CheckUtil.getParameterCount(params);
         }
         return parameterCount;
     }

@@ -305,6 +305,28 @@ public final class CheckUtil {
     }
 
     /**
+     * Counts the formal parameters in a parameter list, excluding an explicit receiver
+     * parameter. A receiver parameter is not a formal parameter: it does not take part in
+     * overload resolution and no argument is passed for it, so it must not be included
+     * when a check counts the parameters of a method or constructor.
+     *
+     * @param parametersAst the {@code PARAMETERS} node of a method or constructor.
+     * @return the number of formal parameters, without the receiver parameter.
+     */
+    public static int getParameterCount(DetailAST parametersAst) {
+        int count = 0;
+        DetailAST child = parametersAst.getFirstChild();
+        while (child != null) {
+            if (child.getType() == TokenTypes.PARAMETER_DEF
+                    && !isReceiverParameter(child)) {
+                count++;
+            }
+            child = child.getNextSibling();
+        }
+        return count;
+    }
+
+    /**
      * Returns the access modifier of the method/constructor at the specified AST. If
      * the method is in an interface or annotation block, the access modifier is assumed
      * to be public.

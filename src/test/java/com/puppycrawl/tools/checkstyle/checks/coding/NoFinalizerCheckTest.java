@@ -91,4 +91,13 @@ public class NoFinalizerCheckTest extends AbstractModuleTestSupport {
                 expected);
     }
 
+    @Test
+    public void testReceiverParameter() throws Exception {
+        final String[] expected = {
+            "12:5: " + getCheckMessage(MSG_KEY),
+        };
+        verifyWithInlineConfigParser(
+                getPath("InputNoFinalizerReceiverParameter.java"), expected);
+    }
+
 }
